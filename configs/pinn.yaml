@@ -1,5 +1,13 @@
 # T3.1-T3.2: PINN identification settings (method A). Used through sz.identify.
 # Window layout, network, losses and training are described in src/sz/pinn.py.
+# provenance:
+#  -source: metrics.json
+#  -date: 2026-11-26
+#  -w_physics, adam_iters, lr_theta were tuned on seeds 10-12 with 07_pinn_tuning.py and are frozen here (decision D11).
+# Tuning run: results/pinn_tuning_seed0_20261126-193318 (27 settings x 12 datasets):
+# 11/12 converged (mean relative error < 10%), median mean relative error 0.014218603721772782.
+# The one failure, A4.50_seed10 (start A -25%, B -25%), fails at every setting.
+# The run used the T3 code from commit 1, before it was committed.
 
 # Windows (plan decision D4)
 window_s: 0.5             # s per window, one network each, shared parameters
@@ -17,15 +25,15 @@ bounds:
   B: [10.0, 40.0]         # mV
 
 # Loss weights
-w_physics: 1.0            # final physics weight (reached after the ramp)
+w_physics: 10.0            # final physics weight (reached after the ramp)
 w_continuity: 1.0         # window-boundary continuity weight
 
 # Adam (decision D9): warm-up on the data loss, then the physics weight ramps up
-adam_iters: 6000
+adam_iters: 12000
 warmup_iters: 1000        # data loss only
 ramp_iters: 1000          # linear ramp of the physics weight from 0 to w_physics
 lr_net: 1.0e-3
-lr_theta: 1.0e-2          # learning rate of phi (the unbounded parameters)
+lr_theta: 0.03          # learning rate of phi (the unbounded parameters)
 
 # L-BFGS polish (torch.optim.LBFGS, strong-Wolfe line search), final weights
 lbfgs_steps: 20           # outer steps
