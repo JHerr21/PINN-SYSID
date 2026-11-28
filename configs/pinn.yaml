@@ -3,10 +3,11 @@
 # provenance:
 #  -source: metrics.json
 #  -date: 2026-11-26
-#  -w_physics, adam_iters, lr_theta were tuned on seeds 10-12 with 07_pinn_tuning.py and are frozen here (decision D11).
-# Tuning run: results/pinn_tuning_seed0_20261126-193318 (27 settings x 12 datasets):
+#  -w_physics, adam_iters, lr_theta were tuned once on heldout datasets
+# (configs/datasets_tuning.yaml, seed indices 10-12) with
+# experiments/07_pinn_tuning.py and are frozen here (decision D11).
+# Tuning run: results/pinn_tuning_seed0_20261127-191604 (27 settings x 12 datasets):
 # 11/12 converged (mean relative error < 10%), median mean relative error 0.014218603721772782.
-# The one failure, A4.50_seed10 (start A -25%, B -25%), fails at every setting.
 # The run used the T3 code from commit 1, before it was committed.
 
 # Windows (plan decision D4)
