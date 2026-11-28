@@ -1,0 +1,25 @@
+# T3.3: held-out datasets for tuning the UKF (alpha and Q), never used in the
+# H1 sweep. Same settings as configs/datasets.yaml at the nominal cell, with
+# seed indices 10-12 (the H1 sweep uses 0-9). Run with:
+#   python experiments/03_datasets.py --config configs/datasets_tuning.yaml
+name: datasets_tuning
+seed: 0                   # same base as configs/datasets.yaml; seed indices below keep the seeds apart
+
+p_mean: 90.0              # Hz (chosen in T1.4)
+sigma: 1.326              # Hz*sqrt(s) (chosen in T1.5)
+transient_s: 2.0          # s dropped from the start of every record
+
+A_values: [3.25, 3.75, 4.0, 4.5]   # mV, the H1 sweep's A values
+n_seeds: 3
+seed_index_start: 10               # seed indices 10, 11, 12
+
+# Nominal cell only
+durations_s: [10.0]
+snr_db: [10.0]
+n_records: [1]
+nominal:
+  duration_s: 10.0
+  snr_db: 10.0
+  n_records: 1
+
+out_dir: data/tuning      # relative to the repo root

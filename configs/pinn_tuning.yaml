@@ -1,0 +1,23 @@
+# T3.2: tune the PINN once on held-out seeds, with the same budget as the UKF
+# (decision D11: 27 settings, the same held-out datasets, the same starting
+# points and the same selection rule), then freeze the choice in configs/pinn.yaml.
+# Run with experiments/07_pinn_tuning.py.
+name: pinn_tuning
+seed: 0                   # seeds the networks (Fourier features, initial weights)
+
+data_dir: data/tuning/nominal   # held-out datasets (configs/datasets_tuning.yaml), seeds 10-12
+base: configs/pinn.yaml         # every other PINN setting comes from here
+
+# Same starting point as every identification run (sz.identify)
+init:
+  offset: 0.25
+  seed: 0
+
+# Grid; every combination is run on every held-out dataset
+w_physics: [1.0, 10.0, 100.0]
+lr_theta: [3.0e-3, 1.0e-2, 3.0e-2]
+adam_iters: [3000, 6000, 12000]
+
+# Choice: highest convergence rate (mean relative error < 10%), ties broken by
+# the lowest median of the mean relative error
+n_workers: 1              # parallel processes (1 for a single GPU)

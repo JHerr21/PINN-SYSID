@@ -15,6 +15,11 @@ its SNR. Seeds (fixed formulas, also saved with every dataset):
     sim seed    = seed + 1000 * a_index + 10 * seed_index + record
     noise seed  = 500000 + sim seed
 
+Seed indices run from seed_index_start (optional config key, default 0)
+to seed_index_start + n_seeds - 1. Held-out sets (for example the UKF
+tuning datasets, configs/datasets_tuning.yaml) use indices past the H1
+sweep's 0-9, so their seeds never overlap.
+
 Output, one pair of files per (cell, A, seed index):
     data/synthetic/<cell>/A<A>_seed<k>.npz
         t        (n_obs,)               observation times, s
@@ -89,6 +94,8 @@ def main():
 
     A_vals = [float(a) for a in cfg["A_values"]]
     n_seed = int(cfg["n_seeds"])
+    k0 = int(cfg.get("seed_index_start", 0))
+    seed_idx = range(k0, k0 + n_seed)
     base = int(cfg["seed"])
     T_max = max(float(d) for d in cfg["durations_s"])
     R_max = max(int(r) for r in cfg["n_records"])

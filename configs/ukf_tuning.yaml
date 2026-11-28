@@ -1,0 +1,26 @@
+# T3.3: tune the joint UKF's alpha and process noise Q once, on held-out seeds
+# (decision D11), then freeze the choice in configs/ukf.yaml.
+# Run with experiments/06_ukf_tuning.py.
+name: ukf_tuning
+seed: 0                   # the filter is deterministic; seed recorded for the run folder
+
+data_dir: data/tuning/nominal   # held-out datasets (configs/datasets_tuning.yaml), seeds 10-12
+
+# Same starting point as every identification run (sz.identify)
+init:
+  offset: 0.25            # nominal initialization offset, random sign per seed index
+  seed: 0
+
+# Grid; every combination is run on every held-out dataset
+alpha: [0.1, 0.5, 1.0]
+q_state: [1.0e-6, 1.0e-4, 1.0e-2]   # x (typical change of each state over 1/256 s)^2
+q_param: [1.0e-9, 1.0e-7, 1.0e-5]   # log-parameter random-walk variance per 1/256 s step
+
+# Fixed filter settings (not tuned)
+beta: 2.0
+kappa: 0.0
+p0_log_sd: 0.3            # prior SD of log theta (the +/-25% start is log 1.25 = 0.22 away)
+
+# Choice: highest convergence rate (mean relative error < 10%), ties broken by
+# the lowest median of the mean relative error
+n_workers: 2              # parallel processes

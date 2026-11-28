@@ -1,2 +1,17 @@
 name: nominal
 seed: 0
+
+# T3.4-T3.5 (Gate 2): both identification methods on the nominal H1 cell
+# (10 s, 10 dB, 1 record), all four true A values. Run with experiments/08_nominal.py.
+data_dir: data/synthetic/nominal   # relative to the repo root
+A_values: [3.25, 3.75, 4.0, 4.5]   # mV
+seed_indices: [0]                  # dataset seed indices k in A<A>_seed<k>
+
+methods: [pinn, ukf]
+pinn: configs/pinn.yaml            # method settings, frozen after tuning
+ukf: configs/ukf.yaml
+
+# Same starting point for both methods (sz.identify)
+init:
+  offset: 0.25                     # nominal initialization offset, random sign per seed index
+  seed: 0

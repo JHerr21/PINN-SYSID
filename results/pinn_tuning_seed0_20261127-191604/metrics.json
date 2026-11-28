@@ -1,0 +1,298 @@
+{
+  "best": {
+    "w_physics": 10.0,
+    "lr_theta": 0.03,
+    "adam_iters": 12000,
+    "n": 12,
+    "convergence_rate": 0.9166666666666666,
+    "median_relerr": 0.014218603721772782,
+    "mean_relerr_converged": 0.017401441404810567,
+    "mean_runtime_s": 76.37972793333363
+  },
+  "settings": [
+    {
+      "w_physics": 10.0,
+      "lr_theta": 0.03,
+      "adam_iters": 12000,
+      "n": 12,
+      "convergence_rate": 0.9166666666666666,
+      "median_relerr": 0.014218603721772782,
+      "mean_relerr_converged": 0.017401441404810567,
+      "mean_runtime_s": 76.37972793333363
+    },
+    {
+      "w_physics": 10.0,
+      "lr_theta": 0.01,
+      "adam_iters": 12000,
+      "n": 12,
+      "convergence_rate": 0.9166666666666666,
+      "median_relerr": 0.014320883486005995,
+      "mean_relerr_converged": 0.016778304648953423,
+      "mean_runtime_s": 66.46080125000026
+    },
+    {
+      "w_physics": 10.0,
+      "lr_theta": 0.003,
+      "adam_iters": 6000,
+      "n": 12,
+      "convergence_rate": 0.9166666666666666,
+      "median_relerr": 0.014323291152414649,
+      "mean_relerr_converged": 0.016009737533844992,
+      "mean_runtime_s": 31.74151090833372
+    },
+    {
+      "w_physics": 10.0,
+      "lr_theta": 0.003,
+      "adam_iters": 12000,
+      "n": 12,
+      "convergence_rate": 0.9166666666666666,
+      "median_relerr": 0.014356808228926226,
+      "mean_relerr_converged": 0.01810392594281888,
+      "mean_runtime_s": 65.2788747249997
+    },
+    {
+      "w_physics": 10.0,
+      "lr_theta": 0.01,
+      "adam_iters": 6000,
+      "n": 12,
+      "convergence_rate": 0.9166666666666666,
+      "median_relerr": 0.014363667579612348,
+      "mean_relerr_converged": 0.015201857594048613,
+      "mean_runtime_s": 30.645330125000026
+    },
+    {
+      "w_physics": 10.0,
+      "lr_theta": 0.03,
+      "adam_iters": 6000,
+      "n": 12,
+      "convergence_rate": 0.9166666666666666,
+      "median_relerr": 0.01438542508115672,
+      "mean_relerr_converged": 0.01890133526261735,
+      "mean_runtime_s": 42.06677447500018
+    },
+    {
+      "w_physics": 10.0,
+      "lr_theta": 0.003,
+      "adam_iters": 3000,
+      "n": 12,
+      "convergence_rate": 0.9166666666666666,
+      "median_relerr": 0.01457565872356145,
+      "mean_relerr_converged": 0.019674716103065985,
+      "mean_runtime_s": 20.607105558333387
+    },
+    {
+      "w_physics": 100.0,
+      "lr_theta": 0.03,
+      "adam_iters": 12000,
+      "n": 12,
+      "convergence_rate": 0.8333333333333334,
+      "median_relerr": 0.01917772989636164,
+      "mean_relerr_converged": 0.03045429464913007,
+      "mean_runtime_s": 54.84205311666695
+    },
+    {
+      "w_physics": 100.0,
+      "lr_theta": 0.03,
+      "adam_iters": 6000,
+      "n": 12,
+      "convergence_rate": 0.8333333333333334,
+      "median_relerr": 0.019990934173358718,
+      "mean_relerr_converged": 0.03010722239534338,
+      "mean_runtime_s": 33.37472933333356
+    },
+    {
+      "w_physics": 100.0,
+      "lr_theta": 0.03,
+      "adam_iters": 3000,
+      "n": 12,
+      "convergence_rate": 0.8333333333333334,
+      "median_relerr": 0.020673669579423667,
+      "mean_relerr_converged": 0.028182591892252064,
+      "mean_runtime_s": 21.608778225000304
+    },
+    {
+      "w_physics": 10.0,
+      "lr_theta": 0.03,
+      "adam_iters": 3000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.014556755020160867,
+      "mean_relerr_converged": 0.01099946161713263,
+      "mean_runtime_s": 27.844515608333495
+    },
+    {
+      "w_physics": 10.0,
+      "lr_theta": 0.01,
+      "adam_iters": 3000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.014580317217894274,
+      "mean_relerr_converged": 0.01101486404603044,
+      "mean_runtime_s": 19.876490474999628
+    },
+    {
+      "w_physics": 1.0,
+      "lr_theta": 0.01,
+      "adam_iters": 12000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.015284245664423162,
+      "mean_relerr_converged": 0.0129869316028291,
+      "mean_runtime_s": 64.26441459166715
+    },
+    {
+      "w_physics": 1.0,
+      "lr_theta": 0.003,
+      "adam_iters": 12000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.015315084204529272,
+      "mean_relerr_converged": 0.013001836918286068,
+      "mean_runtime_s": 58.2298523916661
+    },
+    {
+      "w_physics": 1.0,
+      "lr_theta": 0.03,
+      "adam_iters": 12000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.0153809363191778,
+      "mean_relerr_converged": 0.013137862183295785,
+      "mean_runtime_s": 56.87911300833366
+    },
+    {
+      "w_physics": 1.0,
+      "lr_theta": 0.03,
+      "adam_iters": 6000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.015398921207948165,
+      "mean_relerr_converged": 0.01284493256096888,
+      "mean_runtime_s": 31.81030621666711
+    },
+    {
+      "w_physics": 1.0,
+      "lr_theta": 0.003,
+      "adam_iters": 6000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.015453746102072976,
+      "mean_relerr_converged": 0.013041913689989032,
+      "mean_runtime_s": 31.65729179166677
+    },
+    {
+      "w_physics": 1.0,
+      "lr_theta": 0.01,
+      "adam_iters": 6000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.0159359563480724,
+      "mean_relerr_converged": 0.0130209308682066,
+      "mean_runtime_s": 32.758036891666656
+    },
+    {
+      "w_physics": 1.0,
+      "lr_theta": 0.03,
+      "adam_iters": 3000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.01607144312425093,
+      "mean_relerr_converged": 0.01307652439466363,
+      "mean_runtime_s": 20.405455516666127
+    },
+    {
+      "w_physics": 1.0,
+      "lr_theta": 0.01,
+      "adam_iters": 3000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.01613365989742857,
+      "mean_relerr_converged": 0.012957516496564134,
+      "mean_runtime_s": 19.734846233333883
+    },
+    {
+      "w_physics": 1.0,
+      "lr_theta": 0.003,
+      "adam_iters": 3000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.016152734828717784,
+      "mean_relerr_converged": 0.012991989341247765,
+      "mean_runtime_s": 21.920715750000152
+    },
+    {
+      "w_physics": 100.0,
+      "lr_theta": 0.01,
+      "adam_iters": 6000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.018163543758970318,
+      "mean_relerr_converged": 0.025952483907240326,
+      "mean_runtime_s": 35.47274982500039
+    },
+    {
+      "w_physics": 100.0,
+      "lr_theta": 0.01,
+      "adam_iters": 3000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.0211516193576626,
+      "mean_relerr_converged": 0.026949171842734636,
+      "mean_runtime_s": 22.59944212499977
+    },
+    {
+      "w_physics": 100.0,
+      "lr_theta": 0.003,
+      "adam_iters": 3000,
+      "n": 12,
+      "convergence_rate": 0.75,
+      "median_relerr": 0.028590377394136016,
+      "mean_relerr_converged": 0.03242963197512669,
+      "mean_runtime_s": 31.189954941666958
+    },
+    {
+      "w_physics": 100.0,
+      "lr_theta": 0.01,
+      "adam_iters": 12000,
+      "n": 12,
+      "convergence_rate": 0.6666666666666666,
+      "median_relerr": 0.019627150214728033,
+      "mean_relerr_converged": 0.0170808891918461,
+      "mean_runtime_s": 56.206478033333646
+    },
+    {
+      "w_physics": 100.0,
+      "lr_theta": 0.003,
+      "adam_iters": 12000,
+      "n": 12,
+      "convergence_rate": 0.6666666666666666,
+      "median_relerr": 0.02671640569513494,
+      "mean_relerr_converged": 0.02423219322556197,
+      "mean_runtime_s": 60.588351525000085
+    },
+    {
+      "w_physics": 100.0,
+      "lr_theta": 0.003,
+      "adam_iters": 6000,
+      "n": 12,
+      "convergence_rate": 0.6666666666666666,
+      "median_relerr": 0.030217692568585593,
+      "mean_relerr_converged": 0.025048510424601725,
+      "mean_runtime_s": 45.9584723416671
+    }
+  ],
+  "datasets": [
+    "A3.25_seed0",
+    "A3.25_seed1",
+    "A3.25_seed2",
+    "A3.75_seed0",
+    "A3.75_seed1",
+    "A3.75_seed2",
+    "A4.00_seed0",
+    "A4.00_seed1",
+    "A4.00_seed2",
+    "A4.50_seed0",
+    "A4.50_seed1",
+    "A4.50_seed2"
+  ]
+}

@@ -1,0 +1,21 @@
+# T3.3: joint UKF identification settings (method B). Used through sz.identify.
+# Filter, process model and estimates are described in src/sz/ukf.py.
+#
+# alpha, q_state and q_param were tuned once on the held-out datasets
+# (configs/datasets_tuning.yaml, seed indices 10-12) with
+# experiments/06_ukf_tuning.py and are frozen here (decision D11).
+# Tuning run: results/ukf_tuning_seed0_20261126-193318 (27 settings x 12 datasets):
+# 11/12 converged (mean relative error < 10%), median mean relative error 0.0133.
+# The one failure, A4.50_seed10 (start A -25%, B -25%), fails at every setting.
+
+# Sigma points: van der Merwe scaled (plan: beta = 2, kappa = 0; alpha set in T3.3)
+alpha: 1.0
+beta: 2.0
+kappa: 0.0
+
+# Process noise Q = diag(q_state * inc_sd^2, q_param), per 1/256 s step
+q_state: 1.0e-4           # x (typical change of each state over 1/256 s)^2
+q_param: 1.0e-5           # log-parameter random-walk variance
+
+# Prior SD of log theta at the start (not tuned)
+p0_log_sd: 0.3

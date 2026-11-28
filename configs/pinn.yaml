@@ -1,0 +1,38 @@
+# T3.1-T3.2: PINN identification settings (method A). Used through sz.identify.
+# Window layout, network, losses and training are described in src/sz/pinn.py.
+
+# Windows (plan decision D4)
+window_s: 0.5             # s per window, one network each, shared parameters
+
+# Network (decision D8): Fourier features on t, then tanh MLP
+n_features: 64            # Fourier frequencies (sin + cos -> 128 inputs)
+ff_sigma_hz: 20.0         # SD of the Fourier frequencies, Hz
+hidden: 64                # units per hidden layer
+n_layers: 3               # hidden layers
+
+# Parameter bounds (decision D10): theta = lo + (hi - lo) * sigmoid(phi).
+# Cover every true value and every +/-50% initialization offset.
+bounds:
+  A: [1.5, 7.0]           # mV
+  B: [10.0, 40.0]         # mV
+
+# Loss weights
+w_physics: 1.0            # final physics weight (reached after the ramp)
+w_continuity: 1.0         # window-boundary continuity weight
+
+# Adam (decision D9): warm-up on the data loss, then the physics weight ramps up
+adam_iters: 6000
+warmup_iters: 1000        # data loss only
+ramp_iters: 1000          # linear ramp of the physics weight from 0 to w_physics
+lr_net: 1.0e-3
+lr_theta: 1.0e-2          # learning rate of phi (the unbounded parameters)
+
+# L-BFGS polish (torch.optim.LBFGS, strong-Wolfe line search), final weights
+lbfgs_steps: 20           # outer steps
+lbfgs_max_iter: 50        # iterations per step
+lbfgs_history: 50
+
+log_every: 100            # Adam iterations between logged loss values
+
+device: auto              # cuda if available, else cpu
+dtype: float32            # PINN precision (simulator and UKF stay float64)
