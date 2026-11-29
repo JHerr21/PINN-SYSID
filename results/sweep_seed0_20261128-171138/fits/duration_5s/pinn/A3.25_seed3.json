@@ -1,0 +1,45 @@
+{
+ "cell": "duration_5s",
+ "method": "pinn",
+ "dataset": "A3.25_seed3",
+ "data_cell": "duration_5s",
+ "A_true": 3.25,
+ "seed_index": 3,
+ "input": "known",
+ "offset": 0.25,
+ "git_commit": "6e1e16a3c9784cc99037a6b0b5edd429de0fe0c5",
+ "status": "ok",
+ "error": null,
+ "init": {
+  "A": 4.0625,
+  "B": 27.5
+ },
+ "signs": {
+  "A": 1,
+  "B": 1
+ },
+ "theta_true": {
+  "A": 3.25,
+  "B": 22.0
+ },
+ "theta_hat": {
+  "A": 3.303698778152466,
+  "B": 22.537830352783203
+ },
+ "relerr_A": 0.016522700969989482,
+ "relerr_B": 0.024446834217418324,
+ "relerr_mean": 0.020484767593703903,
+ "converged": true,
+ "state_nrmse": [
+  0.46272265701757853,
+  0.3825456255524884,
+  2.1747003879676736,
+  0.7396911059118336,
+  0.25858089893219643,
+  1.004186067677914
+ ],
+ "runtime_s": 85.09511449999991,
+ "lbfgs_ok": true,
+ "device": "cuda",
+ "finished_at": "2026-11-28T18:47:21"
+}

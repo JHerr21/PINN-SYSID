@@ -1,0 +1,115 @@
+name: sweep
+seed: 0
+data_dir: data/synthetic
+A_values:
+- 3.25
+- 3.75
+- 4.0
+- 4.5
+seed_indices:
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+methods:
+- pinn
+- ukf
+pinn: configs/pinn.yaml
+ukf: configs/ukf.yaml
+init_seed: 0
+cells:
+  nominal:
+    data: nominal
+    offset: 0.25
+    input: known
+  duration_2s:
+    data: duration_2s
+    offset: 0.25
+    input: known
+  duration_5s:
+    data: duration_5s
+    offset: 0.25
+    input: known
+  duration_20s:
+    data: duration_20s
+    offset: 0.25
+    input: known
+  snr_20dB:
+    data: snr_20dB
+    offset: 0.25
+    input: known
+  snr_5dB:
+    data: snr_5dB
+    offset: 0.25
+    input: known
+  snr_0dB:
+    data: snr_0dB
+    offset: 0.25
+    input: known
+  init_10:
+    data: nominal
+    offset: 0.1
+    input: known
+  init_50:
+    data: nominal
+    offset: 0.5
+    input: known
+  records_3:
+    data: records_3
+    offset: 0.25
+    input: known
+  records_5:
+    data: records_5
+    offset: 0.25
+    input: known
+  mean_input:
+    data: nominal
+    offset: 0.25
+    input: mean
+workers:
+  pinn: 1
+  ukf: 2
+save_states: true
+method_configs:
+  pinn:
+    window_s: 0.5
+    n_features: 64
+    ff_sigma_hz: 20.0
+    hidden: 64
+    n_layers: 3
+    bounds:
+      A:
+      - 1.5
+      - 7.0
+      B:
+      - 10.0
+      - 40.0
+    w_physics: 10.0
+    w_continuity: 1.0
+    adam_iters: 12000
+    warmup_iters: 1000
+    ramp_iters: 1000
+    lr_net: 0.001
+    lr_theta: 0.03
+    lbfgs_steps: 20
+    lbfgs_max_iter: 50
+    lbfgs_history: 50
+    log_every: 100
+    device: auto
+    dtype: float32
+  ukf:
+    alpha: 0.1
+    beta: 2.0
+    kappa: 0.0
+    q_state: 0.0001
+    q_param: 1.0e-05
+    p0_log_sd: 0.3
+estimated:
+- A
+- B

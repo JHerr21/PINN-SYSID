@@ -1,0 +1,43 @@
+{
+ "cell": "duration_5s",
+ "method": "ukf",
+ "dataset": "A4.00_seed9",
+ "data_cell": "duration_5s",
+ "A_true": 4.0,
+ "seed_index": 9,
+ "input": "known",
+ "offset": 0.25,
+ "git_commit": "6e1e16a3c9784cc99037a6b0b5edd429de0fe0c5",
+ "status": "ok",
+ "error": null,
+ "init": {
+  "A": 3.0,
+  "B": 27.5
+ },
+ "signs": {
+  "A": -1,
+  "B": 1
+ },
+ "theta_true": {
+  "A": 4.0,
+  "B": 22.0
+ },
+ "theta_hat": {
+  "A": 3.9903858797999163,
+  "B": 22.61182608798656
+ },
+ "relerr_A": 0.002403530050020919,
+ "relerr_B": 0.02781027672666186,
+ "relerr_mean": 0.01510690338834139,
+ "converged": true,
+ "state_nrmse": [
+  0.05517303028112779,
+  0.049787888815920694,
+  0.05460244154351194,
+  0.0865047063228596,
+  0.07782414119228072,
+  0.06530003305984874
+ ],
+ "runtime_s": 4.581120299990289,
+ "finished_at": "2026-11-28T17:17:13"
+}

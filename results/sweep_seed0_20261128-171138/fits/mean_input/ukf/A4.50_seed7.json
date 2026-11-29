@@ -1,0 +1,43 @@
+{
+ "cell": "mean_input",
+ "method": "ukf",
+ "dataset": "A4.50_seed7",
+ "data_cell": "nominal",
+ "A_true": 4.5,
+ "seed_index": 7,
+ "input": "mean",
+ "offset": 0.25,
+ "git_commit": "6e1e16a3c9784cc99037a6b0b5edd429de0fe0c5",
+ "status": "ok",
+ "error": null,
+ "init": {
+  "A": 5.625,
+  "B": 16.5
+ },
+ "signs": {
+  "A": 1,
+  "B": -1
+ },
+ "theta_true": {
+  "A": 4.5,
+  "B": 22.0
+ },
+ "theta_hat": {
+  "A": 4.690041756649468,
+  "B": 21.423152753015646
+ },
+ "relerr_A": 0.042231501477659625,
+ "relerr_B": 0.026220329408379716,
+ "relerr_mean": 0.03422591544301967,
+ "converged": true,
+ "state_nrmse": [
+  0.10856176423423257,
+  0.2142236625839438,
+  0.20777617609050147,
+  0.12345361716608534,
+  0.15842157326680753,
+  0.10879938704172451
+ ],
+ "runtime_s": 9.36018430000695,
+ "finished_at": "2026-11-28T17:31:04"
+}
