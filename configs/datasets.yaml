@@ -7,7 +7,9 @@ sigma: 1.326              # Hz*sqrt(s): Wendling's SD 30 Hz per sample at 512 Hz
 transient_s: 2.0          # s dropped from the start of every record
 
 A_values: [3.25, 3.75, 4.0, 4.5]   # mV: 1 healthy (nominal) + 3 seizure-level (T1.4)
-n_seeds: 10                        # per cell
+n_seeds: 13                        # seed indices 0-12 per cell. 0-2 are the tuning seeds
+                                   # (configs/datasets_tuning.yaml makes the same nominal
+                                   # records); the H1 sweep uses 3-12 (configs/sweep.yaml)
 
 # H1 factor levels; one factor varies at a time around the nominal
 durations_s: [2.0, 5.0, 10.0, 20.0]

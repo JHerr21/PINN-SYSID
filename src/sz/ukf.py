@@ -36,12 +36,17 @@ seeds and frozen (experiments/06_ukf_tuning.py, configs/ukf.yaml).
 Estimates (decision D11): the parameters are the final filtered mean of
 log theta after the forward pass; the hidden states come from the RTS
 smoother.
+
+Several records (H1 training-data cells) are filtered one after another
+(sz.identify): the final parameter mean and covariance of one record become
+the parameter prior of the next (param_prior), and the states restart from
+the reference prior at each record.
 """
 
 from __future__ import annotations
 
 import time
-from typing import Any, Callable, Dict, Mapping, Optional, Sequence
+from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 import torch
@@ -180,6 +185,7 @@ def joint_ukf(
     init: Mapping[str, float],
     scales: Mapping[str, np.ndarray],
     cfg: Mapping[str, Any],
+    param_prior: Optional[Tuple[np.ndarray, np.ndarray]] = None
 ) -> Dict[str, Any]:
     """Joint state and parameter estimation on one record.
 
@@ -193,12 +199,16 @@ def joint_ukf(
         scales: state_mean, state_sd and inc_sd (sz.identify.reference_scales).
         cfg: UKF settings (configs/ukf.yaml): alpha, beta, kappa, q_state,
             q_param, p0_log_sd.
+        param_prior: optional (mean, cov) of log theta, shapes (n_est,) and
+            (n_est, n_est), replacing the prior from init and p0_log_sd
+            (used to carry the parameter estimate from one record to the next).
 
     Returns:
         dict with theta_hat, x_hat (n_obs, 6) smoothed states, x_filt
         (n_obs, 6) filtered states, theta_trace (n_obs, n_est) filtered
-        parameter means, ok (False if the filter broke down), error,
-        runtime_s.
+        parameter means, param_mean (n_est,) and param_cov (n_est, n_est),
+        the final filtered mean and covariance of log theta, ok (False if
+        the filter broke down), error, runtime_s.
     """
     t0 = time.perf_counter()
     y = torch.as_tensor(np.asarray(y, dtype=np.float64))
@@ -231,6 +241,11 @@ def joint_ukf(
                     torch.log(torch.tensor([float(init[nm]) for nm in estimated], dtype=DTYPE))])
     P0 = torch.diag(torch.cat([torch.as_tensor(scales["state_sd"], dtype=DTYPE) ** 2,
                                torch.full((n_est,), float(cfg["p0_log_sd"]) ** 2, dtype=DTYPE)]))
+    if param_prior is not None:
+        m_pr = torch.as_tensor(np.asarray(param_prior[0], dtype=np.float64)).reshape(n_est)
+        P_pr = torch.as_tensor(np.asarray(param_prior[1], dtype=np.float64)).reshape(n_est, n_est)
+        x0[N_STATES:] = m_pr
+        P0[N_STATES:, N_STATES:] = P_pr
 
     filt = UKF(fx, hx, Q, R, pts)
     try:
@@ -244,6 +259,7 @@ def joint_ukf(
         nan = np.full((n_obs, N_STATES), np.nan)
         return {"theta_hat": {nm: float("nan") for nm in estimated}, "x_hat": nan, "x_filt": nan,
                 "theta_trace": np.full((n_obs, n_est), np.nan), "ok": False, "error": err,
+                "param_mean": np.full(n_est, np.nan), "param_cov": np.full((n_est, n_est), np.nan),
                 "runtime_s": time.perf_counter() - t0}
 
     log_th = run["x"][-1, N_STATES:]
@@ -252,6 +268,8 @@ def joint_ukf(
         "x_hat": xs[:, :N_STATES].numpy(),
         "x_filt": run["x"][:, :N_STATES].numpy(),
         "theta_trace": torch.exp(run["x"][:, N_STATES:]).numpy(),
+        "param_mean": log_th.numpy().copy(),
+        "param_cov": run["P"][-1, N_STATES:, N_STATES:].numpy().copy(),
         "ok": True, "error": None,
         "runtime_s": time.perf_counter() - t0,
     }

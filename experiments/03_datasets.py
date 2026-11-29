@@ -16,9 +16,11 @@ its SNR. Seeds (fixed formulas, also saved with every dataset):
     noise seed  = 500000 + sim seed
 
 Seed indices run from seed_index_start (optional config key, default 0)
-to seed_index_start + n_seeds - 1. Held-out sets (for example the UKF
-tuning datasets, configs/datasets_tuning.yaml) use indices past the H1
-sweep's 0-9, so their seeds never overlap.
+to seed_index_start + n_seeds - 1. With the same base seed and A_values list
+(the seed uses A's position in the list), the same (A, seed index, record)
+always gives the same record, whatever the durations, cells or
+seed_index_start, so the tuning datasets (configs/datasets_tuning.yaml,
+seed indices 0-2) repeat data/synthetic seeds 0-2; the H1 sweep uses 3-12.
 
 Output, one pair of files per (cell, A, seed index):
     data/synthetic/<cell>/A<A>_seed<k>.npz
@@ -31,7 +33,7 @@ Output, one pair of files per (cell, A, seed index):
         true parameters, seeds, noise SD per record, settings, git commit
 
 Usage:
-    python experiments/02_datasets.py --config configs/datasets.yaml
+    python experiments/03_datasets.py --config configs/datasets.yaml
 """
 
 from __future__ import annotations
@@ -103,7 +105,7 @@ def main():
     commit = git_commit()
 
     # Simulate every clean record once at full length
-    keys = [(ai, k, r) for ai in range(len(A_vals)) for k in range(n_seed) for r in range(R_max)]
+    keys = [(ai, k, r) for ai in range(len(A_vals)) for k in seed_idx for r in range(R_max)]
     clean = {}
     t0 = time.time()
     print(f"Simulating {len(keys)} clean records of {T_max:g} s "
@@ -125,7 +127,7 @@ def main():
         n_obs = int(round(dur * FS_OBS))
         n_sim = int(round(dur * FS_SIM))
         for ai, a in enumerate(A_vals):
-            for k in range(n_seed):
+            for k in seed_idx:
                 y, y_clean, x, p, sds, s_seeds, n_seeds_ = [], [], [], [], [], [], []
                 for r in range(n_rec):
                     c = clean[(ai, k, r)]

@@ -1,6 +1,7 @@
-# T3.3: held-out datasets for tuning the UKF (alpha and Q), never used in the
-# H1 sweep. Same settings as configs/datasets.yaml at the nominal cell, with
-# seed indices 10-12 (the H1 sweep uses 0-9). Run with:
+# T3.2-T3.3: held-out datasets for both methods (PINN and UKF settings), never 
+# used in the H1 sweep. Same settings as configs/datasets.yaml at the nominal 
+# cell, with seed indices 0-2. They are the same records as data/synthetic seeds 0-2
+# (same seed formula), so the H1 sweep runs on seed indices 3-12 only. Run with:
 #   python experiments/03_datasets.py --config configs/datasets_tuning.yaml
 name: datasets_tuning
 seed: 0                   # same base as configs/datasets.yaml; seed indices below keep the seeds apart
@@ -11,7 +12,7 @@ transient_s: 2.0          # s dropped from the start of every record
 
 A_values: [3.25, 3.75, 4.0, 4.5]   # mV, the H1 sweep's A values
 n_seeds: 3
-seed_index_start: 10               # seed indices 10, 11, 12
+seed_index_start: 0               # seed indices 0, 1, 2
 
 # Nominal cell only
 durations_s: [10.0]

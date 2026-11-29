@@ -1,0 +1,40 @@
+# T4.1: H1 sweep, PINN vs joint UKF over the one-factor-at-a-time grid
+# (plan: H1 experiment grid). Run with experiments/09_sweep.py.
+# 12 cells x 4 A values x 10 seeds = 480 datasets, 960 fits (both methods on
+# every dataset, same start: paired).
+name: sweep
+seed: 0                   # seeds the PINN networks (same for every fit)
+
+data_dir: data/synthetic  # relative to the repo root (configs/datasets.yaml)
+A_values: [3.25, 3.75, 4.0, 4.5]          # mV
+seed_indices: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]   # 0-2 are the tuning seeds
+
+methods: [pinn, ukf]
+pinn: configs/pinn.yaml   # frozen method settings
+ukf: configs/ukf.yaml
+
+init_seed: 0              # seeds the random sign of each initialization offset
+
+# Cells: the data cell they read (data_dir/<data>/A<A>_seed<k>), the
+# initialization offset, and the input knowledge ("known" realized p(t), or
+# "mean" p-bar only). Nominal: 10 s, 10 dB, 1 record, +/-25%, known input.
+cells:
+  nominal:      {data: nominal,     offset: 0.25, input: known}
+  duration_2s:  {data: duration_2s, offset: 0.25, input: known}
+  duration_5s:  {data: duration_5s, offset: 0.25, input: known}
+  duration_20s: {data: duration_20s, offset: 0.25, input: known}
+  snr_20dB:     {data: snr_20dB,    offset: 0.25, input: known}
+  snr_5dB:      {data: snr_5dB,     offset: 0.25, input: known}
+  snr_0dB:      {data: snr_0dB,     offset: 0.25, input: known}
+  init_10:      {data: nominal,     offset: 0.10, input: known}
+  init_50:      {data: nominal,     offset: 0.50, input: known}
+  records_3:    {data: records_3,   offset: 0.25, input: known}
+  records_5:    {data: records_5,   offset: 0.25, input: known}
+  mean_input:   {data: nominal,     offset: 0.25, input: mean}
+
+# Parallel worker processes per method (override with --workers)
+workers:
+  pinn: 1                 # one per GPU
+  ukf: 2                  # CPU; one thread each
+
+save_states: true         # save each fit's hidden-state estimates (float32) next to its result

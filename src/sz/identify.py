@@ -13,12 +13,26 @@ Both methods get the same inputs and the same starting point:
       initial guess driven by the record's realized input (no use of the
       true states)
 
+Input knowledge (H1 factor). With input "known" (the default) both methods
+get the realized p(t). With input "mean" both get the constant p(t) = p_mean
+instead, and keep their frozen settings (a pure ablation). The reference
+scales then come from a simulation driven by p_mean plus white noise of the
+known intensity sigma, drawn from a fixed seed (MEAN_INPUT_SCALE_SEED) that
+no dataset uses: a constant input would give a flat steady state in the
+healthy regime, and so degenerate scales.
+
+Several records (H1 training-data cells): the PINN fits all records
+together (sz.pinn). The joint UKF filters them one after another; each
+record's final parameter mean and covariance become the next record's
+parameter prior, and the states restart from the reference prior.
+
 Shared helpers (initial_guess, reference_scales) live here so the PINN and
 UKF modules take them as plain inputs.
 """
 
 from __future__ import annotations
 
+import math
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, NamedTuple, Sequence, Tuple, Union
@@ -33,6 +47,7 @@ from sz.model import N_STATES, make_params
 from sz.runs import REPO_ROOT
 
 DEFAULT_PARAMETERS = REPO_ROOT / "configs" / "parameters.yaml"
+MEAN_INPUT_SCALE_SEED = 900001     # reference-scale input noise in the mean-input mode; no dataset uses it
 
 
 class IdentifyResult(NamedTuple):
@@ -132,8 +147,20 @@ def identify(
                                 int(meta["seed_index"]), int(init_cfg.get("seed", 0)))
     p = np.asarray(arrays["p"])
     y = np.asarray(arrays["y"])
-    scales = reference_scales({**theta_true, **init}, p[0])
-    info: Dict[str, Any] = {"method": cfg["method"], "estimated": estimated, "init": init, "signs": signs}
+    input_mode = str(cfg.get("input", "known"))
+    if input_mode == "known":
+        p_ref = p[0]
+    elif input_mode == "mean":
+        p_mean = float(meta["p_mean_Hz"])
+        z = torch.randn(p.shape[1], dtype=torch.float64,
+                        generator=torch.Generator().manual_seed(MEAN_INPUT_SCALE_SEED)).numpy()
+        p_ref = p_mean + float(meta["sigma_Hz_sqrt_s"]) * z * math.sqrt(FS_SIM)
+        p = np.full_like(p, p_mean)
+    else:
+        raise ValueError(f"Unknown input mode {input_mode!r}; expected 'known' or 'mean'")
+    scales = reference_scales({**theta_true, **init}, p_ref)
+    info: Dict[str, Any] = {"method": cfg["method"], "estimated": estimated, "init": init, "signs": signs,
+                            "input": input_mode}
 
     method = cfg["method"]
     if method == "pinn":
@@ -144,13 +171,23 @@ def identify(
                      "lbfgs_ok": out["lbfgs_ok"], "device": out["device"], "history": out["history"]})
     elif method == "ukf":
         from sz.ukf import joint_ukf
-        if y.shape[0] != 1:
-            raise NotImplementedError("The joint UKF handles one record per dataset; "
-                                      "multi-record datasets are not supported yet")
-        out = joint_ukf(y[0], p[0], float(meta["noise_sd_mV"][0]), theta_true, estimated, init,
-                        scales, cfg["ukf"])
-        x_hat = out["x_hat"][None]
-        info.update({"ok": out["ok"], "error": out["error"], "theta_trace": out["theta_trace"]})
+        prior, xs, traces, runtime, ok, err = None, [], [], 0.0, True, None
+        for r in range(y.shape[0]):          # records one after another
+            o = joint_ukf(y[r], p[r], float(meta["noise_sd_mV"][r]), theta_true, estimated, init,
+                          scales, cfg["ukf"], param_prior=prior)
+            xs.append(o["x_hat"]); traces.append(o["theta_trace"]); runtime += o["runtime_s"]
+            if not o["ok"]:
+                ok, err = False, f"record {r}: {o['error']}"
+                break
+            prior = (o["param_mean"], o["param_cov"])
+        if ok:
+            theta_hat = o["theta_hat"]
+            x_hat = np.stack(xs)
+        else:
+            theta_hat = {nm: float("nan") for nm in estimated}
+            x_hat = np.full((y.shape[0], y.shape[1], N_STATES), np.nan)
+        out = {"theta_hat": theta_hat, "runtime_s": runtime}
+        info.update({"ok": ok, "error": err, "theta_trace": np.concatenate(traces, axis=0)})
     else:
         raise ValueError(f"Unknown method {method!r}; expected 'pinn' or 'ukf'")
     return IdentifyResult(out["theta_hat"], x_hat, float(out["runtime_s"]), info)
