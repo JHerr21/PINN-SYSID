@@ -1,0 +1,18 @@
+# T6.2: model-mismatch sweep (G5). Controllers are built from
+# theta = theta_true * (1 + delta), one estimated parameter at a time (the other
+# at its true value), and tested on the true plant. Run with experiments/13_mismatch.py.
+name: mismatch
+seed: 0
+
+control: configs/control.yaml   # protocol, trial seeds, estimator, LQR q_state and u_max, metrics (T5)
+R: 1.0e-4                 # LQR weight chosen in T5.4 (results/control_seed0_20261129-202621)
+
+parameters: [A, B]        # the estimated parameters (configs/parameters.yaml)
+deltas: [-0.40, -0.20, -0.10, -0.05, 0.0, 0.05, 0.10, 0.20, 0.40]   # relative offsets (plan)
+
+# Seizure-regime control trials, the same paired (A, k) trials as T5 and T6.1
+A_values: [3.75, 4.0, 4.5]
+seed_indices: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+n_workers: 2              # override with --workers
+save_traces: false        # per-trial EEG and stimulation are not needed for F8
