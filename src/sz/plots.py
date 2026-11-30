@@ -492,3 +492,156 @@ def plot_f2(
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
     return out_path
+
+
+# ---------------------------------------------------------------------------
+# T4.3: H1 figures F3-F5 (data from experiments/11_h1_analysis.py, h1_analysis.json)
+# ---------------------------------------------------------------------------
+
+METHOD_LABEL = {"pinn": "PINN", "ukf": "Joint UKF"}
+METHOD_COLOR = {"pinn": SERIES_1, "ukf": SERIES_2}
+
+
+def _end_label(ax, x, y, text, color_ink=INK_2, dy=0.0):
+    ax.annotate(text, (x, y), xytext=(6, dy), textcoords="offset points", va="center",
+                fontsize=8, color=color_ink)
+
+
+def plot_f3(summary: Mapping[str, Any], out_path: Union[str, Path]) -> Path:
+    """Figure F3: mean relative parameter error vs. SNR and recording duration.
+
+    summary["by_cell"][cell][method]["relerr_mean"] = {mean, lo, hi} (bootstrap
+    95% CI), pooled over the four A values (40 datasets per point). The
+    nominal cell (10 dB, 10 s) is the shared middle point of both panels.
+    """
+    _style()
+    fig, axes = plt.subplots(1, 2, figsize=(9.0, 3.6), sharey=True)
+    panels = [
+        (axes[0], [("snr_0dB", 0.0), ("snr_5dB", 5.0), ("nominal", 10.0), ("snr_20dB", 20.0)],
+         "Observation SNR (dB)", "Error vs. noise (10 s records)", False),
+        (axes[1], [("duration_2s", 2.0), ("duration_5s", 5.0), ("nominal", 10.0), ("duration_20s", 20.0)],
+         "Recording duration (s)", "Error vs. duration (10 dB)", True),
+    ]
+    bc = summary["by_cell"]
+    for ax, pts, xlabel, title, logx in panels:
+        for j, m in enumerate(("pinn", "ukf")):
+            x0 = np.array([x for _, x in pts])
+            d = (-1 if j == 0 else 1) * 0.04          # small dodge so the two methods' intervals don't overlap
+            xs = x0 * (1 + d) if logx else x0 + d * 10.0
+            st = [bc[c][m]["relerr_mean"] for c, _ in pts]
+            mean = np.array([s["mean"] for s in st])
+            lo = np.array([s["lo"] for s in st]); hi = np.array([s["hi"] for s in st])
+            ax.vlines(xs, lo, hi, color=METHOD_COLOR[m], lw=1.2, alpha=0.9)
+            ax.plot(xs, mean, color=METHOD_COLOR[m], lw=2, marker="o", ms=6,
+                    markeredgecolor=SURFACE, markeredgewidth=1.5, label=METHOD_LABEL[m], zorder=3)
+            _end_label(ax, xs[-1], mean[-1], METHOD_LABEL[m])
+        if logx:
+            ax.set_xscale("log")
+        ax.set_xticks([x for _, x in pts])
+        ax.set_xticklabels([f"{x:g}" for _, x in pts])
+        ax.minorticks_off()
+        ax.set_xlim(min(x for _, x in pts) * (0.8 if logx else 1) - (0 if logx else 1.5),
+                    max(x for _, x in pts) * (1.6 if logx else 1) + (0 if logx else 4))
+        ax.set_xlabel(xlabel)
+        ax.set_title(title, loc="left")
+        ax.grid(axis="y", color=GRID, lw=0.6)
+        ax.set_yscale("log")
+    axes[0].set_ylabel("Mean relative error of A and B")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper left", ncol=2, bbox_to_anchor=(0.01, 0.92))
+    fig.suptitle("F3. Parameter error vs. SNR and duration (mean, 95% bootstrap CI, 40 datasets per point)",
+                 x=0.01, ha="left", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.86))
+    out_path = Path(out_path)
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+    return out_path
+
+
+STATE_LABELS = ["y0 (mV)", "y1 (mV)", "y2 (mV)", "y3 (mV/s)", "y4 (mV/s)", "y5 (mV/s)"]
+
+
+def plot_f4(t: np.ndarray, x_true: np.ndarray, x_hat: Mapping[str, np.ndarray],
+            nrmse: Mapping[str, Any], title: str, out_path: Union[str, Path],
+            window: Any = None) -> Path:
+    """Figure F4: hidden-state reconstructions on one example dataset.
+
+    t (n,), x_true (n, 6), x_hat[method] (n, 6); nrmse[method] (6,) over the
+    whole record. window = (t0, t1) restricts the plotted span.
+    """
+    _style()
+    m = np.ones_like(t, dtype=bool) if window is None else (t >= window[0]) & (t <= window[1])
+    fig, axes = plt.subplots(6, 1, figsize=(8.0, 9.0), sharex=True)
+    for i, ax in enumerate(axes):
+        ax.plot(t[m], x_true[m, i], color=AXIS, lw=4.0, solid_capstyle="round", label="True", zorder=1)
+        ax.plot(t[m], x_hat["pinn"][m, i], color=METHOD_COLOR["pinn"], lw=1.4, label=METHOD_LABEL["pinn"], zorder=3)
+        ax.plot(t[m], x_hat["ukf"][m, i], color=METHOD_COLOR["ukf"], lw=1.4, ls=(0, (4, 2)),
+                label=METHOD_LABEL["ukf"], zorder=2)
+        ax.set_ylabel(STATE_LABELS[i])
+        ax.grid(axis="y", color=GRID, lw=0.6)
+        ax.text(1.0, 1.02, f"NRMSE  PINN {nrmse['pinn'][i]:.3f}   UKF {nrmse['ukf'][i]:.3f}",
+                transform=ax.transAxes, ha="right", va="bottom", fontsize=7.5, color=INK_2)
+    axes[-1].set_xlabel("Time (s)")
+    axes[0].legend(loc="upper left", ncol=3, bbox_to_anchor=(0.0, 1.55))
+    fig.suptitle(title, x=0.01, ha="left", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    out_path = Path(out_path)
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+    return out_path
+
+
+CELL_LABELS = {
+    "nominal": "Nominal (10 s, 10 dB, 1 rec, ±25%)", "duration_2s": "Duration 2 s",
+    "duration_5s": "Duration 5 s", "duration_20s": "Duration 20 s", "snr_20dB": "SNR 20 dB",
+    "snr_5dB": "SNR 5 dB", "snr_0dB": "SNR 0 dB", "init_10": "Start ±10%", "init_50": "Start ±50%",
+    "records_3": "3 records", "records_5": "5 records", "mean_input": "Mean input p̄ only",
+}
+
+
+def plot_f5(summary: Mapping[str, Any], cells: Any, hardware: Mapping[str, str],
+            out_path: Union[str, Path]) -> Path:
+    """Figure F5: convergence rate (Wilson 95% CI) and runtime per fit, per cell.
+
+    summary["by_cell"][cell][method]["convergence"] = {rate, lo, hi} and
+    ["runtime"] = {median, q25, q75} (seconds). hardware[method] labels where
+    each method ran.
+    """
+    _style()
+    cells = list(cells)
+    ys = np.arange(len(cells))[::-1]
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 5.0), sharey=True,
+                             gridspec_kw={"width_ratios": [1.15, 1.0]})
+    bc = summary["by_cell"]
+    off = {"pinn": 0.17, "ukf": -0.17}
+    for m in ("pinn", "ukf"):
+        cv = [bc[c][m]["convergence"] for c in cells]
+        rt = [bc[c][m]["runtime"] for c in cells]
+        y = ys + off[m]
+        axes[0].hlines(y, [s["lo"] for s in cv], [s["hi"] for s in cv], color=METHOD_COLOR[m], lw=1.6)
+        axes[0].plot([s["rate"] for s in cv], y, "o", color=METHOD_COLOR[m], ms=6,
+                     markeredgecolor=SURFACE, markeredgewidth=1.5, label=METHOD_LABEL[m], zorder=3)
+        axes[1].hlines(y, [s["q25"] for s in rt], [s["q75"] for s in rt], color=METHOD_COLOR[m], lw=1.6)
+        axes[1].plot([s["median"] for s in rt], y, "o", color=METHOD_COLOR[m], ms=6,
+                     markeredgecolor=SURFACE, markeredgewidth=1.5,
+                     label=f"{METHOD_LABEL[m]} ({hardware[m]})", zorder=3)
+    axes[0].set_yticks(ys)
+    axes[0].set_yticklabels([CELL_LABELS.get(c, c) for c in cells])
+    axes[0].set_xlim(-0.02, 1.02)
+    axes[0].set_xlabel("Convergence rate (mean relative error < 10%)")
+    axes[0].set_title("Convergence rate, Wilson 95% CI", loc="left")
+    axes[1].set_xscale("log")
+    axes[1].set_xlabel("Wall-clock time per fit (s)")
+    axes[1].set_title("Runtime, median and IQR", loc="left")
+    for ax in axes:
+        ax.grid(axis="x", color=GRID, lw=0.6)
+        ax.tick_params(axis="y", length=0)
+    axes[0].legend(loc="lower left", ncol=2, bbox_to_anchor=(0.0, 1.07), borderaxespad=0)
+    axes[1].legend(loc="lower left", ncol=2, bbox_to_anchor=(0.0, 1.07), borderaxespad=0)
+    fig.suptitle("F5. Convergence rate and runtime (40 datasets per cell)", x=0.01, ha="left",
+                 fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    out_path = Path(out_path)
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+    return out_path

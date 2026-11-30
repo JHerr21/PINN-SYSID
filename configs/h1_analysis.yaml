@@ -1,0 +1,22 @@
+# T4.3: H1 analysis of a finished sweep (errors, CIs, paired tests, figures F3-F5).
+# Run with experiments/11_h1_analysis.py.
+name: h1_analysis
+seed: 0                   # seeds the bootstrap resampling
+
+sweep_dir: results/sweep_seed0_20261128-171138   # the T4.2 sweep run folder
+data_dir: data/synthetic  # true states for F4 (configs/datasets.yaml)
+
+# Paired tests per cell x regime (one Holm family over all of them)
+regimes:
+  healthy: [3.25]
+  seizure: [3.75, 4.0, 4.5]
+
+n_boot: 2000              # bootstrap resamples (plan: 2000)
+level: 0.95               # interval level
+alpha: 0.05               # significance after Holm correction
+
+# F4 example: hidden-state reconstructions
+example:
+  cell: nominal
+  dataset: A4.00_seed3
+  window_s: [4.0, 6.0]    # plotted span (the full 10 s is too dense to read)
