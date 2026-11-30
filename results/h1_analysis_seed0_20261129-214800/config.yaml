@@ -1,0 +1,21 @@
+name: h1_analysis
+seed: 0
+sweep_dir: results/sweep_seed0_20261128-171138
+data_dir: data/synthetic
+regimes:
+  healthy:
+  - 3.25
+  seizure:
+  - 3.75
+  - 4.0
+  - 4.5
+n_boot: 2000
+level: 0.95
+alpha: 0.05
+example:
+  cell: nominal
+  dataset: A4.00_seed3
+  window_s:
+  - 4.0
+  - 6.0
+sweep_git_commit: 6e1e16a3c9784cc99037a6b0b5edd429de0fe0c5
