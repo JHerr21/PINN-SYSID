@@ -1,0 +1,60 @@
+# T5.1-T5.5: operating point, LQR, in-loop UKF, oracle Gate 3 and the
+# open-loop baseline. Run with experiments/10_control.py.
+name: control
+seed: 0
+
+# Model and input (T1.4-T1.5)
+p_bar: 90.0               # Hz
+sigma: 1.326              # Hz*sqrt(s)
+A_values: [3.25, 3.75, 4.0, 4.5]   # all regimes (fixed-point analysis, T5.1); sets the trial seeds
+A_healthy: 3.25           # healthy trials set the suppression thresholds
+A_seizure: [3.75, 4.0, 4.5]        # control trials
+
+# Trial protocol (plan, Methods 6)
+trial:
+  transient_s: 2.0        # from rest, dropped
+  off_s: 3.0              # uncontrolled seizure
+  on_s: 7.0               # controller on
+  snr_db: 10.0            # observation noise vs the uncontrolled clean EEG of the trial
+
+# Trial seeds: input seed = input_base + 1000 * (index of A in A_values) + k,
+# observation seed = obs_base + the same. Every controller sees the same seeds (paired).
+seeds:
+  input_base: 7000000
+  obs_base: 8000000
+  tuning: [0, 1, 2]                          # R choice, thresholds, open-loop frequency
+  test: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]    # Gate 3 and the open-loop evaluation
+
+# LQR (T5.2): Q = C^T C + q_state * I, R from the grid, u saturated at +/- u_max
+lqr:
+  q_state: 1.0e-6
+  R_grid: [1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1]
+  u_max: 90.0             # Hz (= p_bar)
+
+# In-loop estimator (T5.3): fixed-parameter UKF on p_bar (src/sz/closed_loop.py);
+# alpha and q_state as in configs/ukf.yaml
+estimator:
+  alpha: 0.1
+  beta: 2.0
+  kappa: 0.0
+  q_state: 1.0e-4
+
+# Metrics (src/sz/metrics.py); success and time to suppression use the
+# seizure-band power ("band"), a documented deviation from the plan's LL
+metrics:
+  measure: band           # "band" or "ll"
+  band_hz: [2.0, 7.0]     # seizure band (T1.4)
+  window_s: 1.0
+  n_sd: 3.0               # healthy mean + n_sd SD
+  final_s: 2.0            # success window
+  hold_s: 1.0             # time to suppression: must stay below for this long
+
+gate3_success: 0.9        # oracle success rate needed on the test trials
+
+# Open-loop baseline (T5.5): positive pulses; energy matched to the oracle's
+# median energy per A (tuning seeds); frequency chosen on tuning seeds
+open_loop:
+  freqs_hz: [5.0, 10.0, 20.0, 50.0, 100.0]
+  pulse_samples: auto     # narrowest width (1/256 s samples) that fits under u_max at the matched energy
+
+n_workers: 2
