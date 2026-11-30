@@ -1,0 +1,21 @@
+# T6.1: integration (H2). An LQR and in-loop UKF are built from each identified
+# model (PINN and joint UKF estimates from the T4.2 sweep) and tested on the
+# true plant. Run with experiments/12_integration.py.
+name: integration
+seed: 0
+
+sweep_dir: results/sweep_seed0_20261128-171138   # identified models (T4.2)
+control: configs/control.yaml   # protocol, trial seeds, estimator, LQR q_state and u_max, metrics (T5)
+R: 1.0e-4                 # LQR weight chosen in T5.4 (results/control_seed0_20261129-202621)
+
+# Seizure-regime datasets only (the healthy ones have no seizure to suppress)
+A_values: [3.75, 4.0, 4.5]
+seed_indices: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+methods: [pinn, ukf]      # identified-model controllers; every sweep cell is used
+
+# The controller built from dataset (cell, A, seed k) runs on control trial
+# (A, k) of configs/control.yaml: the same plant and observation noise as the
+# oracle and no-stimulation trials for that (A, k), so every comparison is paired.
+
+n_workers: 2              # override with --workers
+save_traces: true         # per-trial clean EEG and stimulation (float32), for F6
