@@ -1,0 +1,104 @@
+name: mismatch
+seed: 0
+control: configs/control.yaml
+R: 0.0001
+parameters:
+- A
+- B
+deltas:
+- -0.4
+- -0.2
+- -0.1
+- -0.05
+- 0.0
+- 0.05
+- 0.1
+- 0.2
+- 0.4
+A_values:
+- 3.75
+- 4.0
+- 4.5
+seed_indices:
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+n_workers: 2
+save_traces: false
+control_config:
+  name: control
+  seed: 0
+  p_bar: 90.0
+  sigma: 1.326
+  A_values:
+  - 3.25
+  - 3.75
+  - 4.0
+  - 4.5
+  A_healthy: 3.25
+  A_seizure:
+  - 3.75
+  - 4.0
+  - 4.5
+  trial:
+    transient_s: 2.0
+    off_s: 3.0
+    on_s: 7.0
+    snr_db: 10.0
+  seeds:
+    input_base: 7000000
+    obs_base: 8000000
+    tuning:
+    - 0
+    - 1
+    - 2
+    test:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+  lqr:
+    q_state: 1.0e-06
+    R_grid:
+    - 0.0001
+    - 0.001
+    - 0.01
+    - 0.1
+    u_max: 90.0
+  estimator:
+    alpha: 0.1
+    beta: 2.0
+    kappa: 0.0
+    q_state: 0.0001
+  metrics:
+    measure: band
+    band_hz:
+    - 2.0
+    - 7.0
+    window_s: 1.0
+    n_sd: 3.0
+    final_s: 2.0
+    hold_s: 1.0
+  gate3_success: 0.9
+  open_loop:
+    freqs_hz:
+    - 5.0
+    - 10.0
+    - 20.0
+    - 50.0
+    - 100.0
+    pulse_samples: auto
+  n_workers: 2
