@@ -1,0 +1,1 @@
+{"started_at": "2026-11-29T22:12:18", "git_commit": "4211c5232cb35a01c53dc0ae6946c98cc1afdd33", "cells": ["nominal", "duration_2s", "duration_5s", "duration_20s", "snr_20dB", "snr_5dB", "snr_0dB", "init_10", "init_50", "records_3", "records_5", "mean_input"], "workers": 8}
