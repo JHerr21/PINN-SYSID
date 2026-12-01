@@ -1,0 +1,21 @@
+# T6.3: H2 analysis (G4, G5) and figures F6-F8. Run with experiments/14_h2_analysis.py.
+name: h2_analysis
+seed: 0                   # seeds the bootstrap resampling
+
+integration_dir: results/integration_seed0_20261129-221211   # T6.1
+mismatch_dir: results/mismatch_seed0_20261130-104129         # T6.2
+control_dir: results/control_seed0_20261129-202621           # T5: open-loop baseline on the same paired trials
+
+main_cell: nominal        # the H2 ranking and F7 use this sweep cell (all cells are in the per-cell table)
+
+n_boot: 2000              # bootstrap resamples (plan: 2000)
+level: 0.95
+
+# F6 example trial (the F4 dataset, so identification and control follow one example)
+example:
+  A: 4.0
+  seed: 3
+
+# F8: PINN and UKF controllers from every sweep cell, binned by signed parameter
+# error at the mismatch offsets (bin edges halfway between offsets)
+f8_min_bin: 3             # bins with fewer trials are not drawn

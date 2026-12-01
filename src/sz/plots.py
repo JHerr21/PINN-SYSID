@@ -645,3 +645,175 @@ def plot_f5(summary: Mapping[str, Any], cells: Any, hardware: Mapping[str, str],
     fig.savefig(out_path, dpi=200)
     plt.close(fig)
     return out_path
+
+
+# ---------------------------------------------------------------------------
+# T6.3: H2 figures F6-F8 (data from experiments/14_h2_analysis.py, h2_analysis.json)
+# ---------------------------------------------------------------------------
+
+CONTROLLER_ORDER = ["oracle", "pinn", "ukf", "open_loop", "none"]
+CONTROLLER_LABEL = {"oracle": "Oracle LQR", "pinn": "PINN-based LQR", "ukf": "UKF-based LQR",
+                    "open_loop": "Open-loop pulses", "none": "No stimulation"}
+CONTROLLER_COLOR = {"oracle": INK, "pinn": SERIES_1, "ukf": SERIES_2, "open_loop": MUTED, "none": MUTED}
+
+
+def plot_f6(traces: Mapping[str, Mapping[str, Any]], title: str, onset_s: float,
+            out_path: Union[str, Path]) -> Path:
+    """Figure F6: one closed-loop trial for each controller (same plant noise).
+
+    traces[controller] = {t (n,), y (n,) clean EEG, u (n,) stimulation, note (str)}.
+    Left column EEG, right column stimulation; common y-limits per column.
+    """
+    _style()
+    names = [c for c in CONTROLLER_ORDER if c in traces]
+    fig, axes = plt.subplots(len(names), 2, figsize=(10.0, 1.7 * len(names) + 0.8), sharex=True,
+                             gridspec_kw={"width_ratios": [1.6, 1.0]})
+    ys = np.concatenate([np.asarray(traces[c]["y"]) for c in names])
+    us = np.concatenate([np.asarray(traces[c]["u"]) for c in names])
+    ylo, yhi = float(ys.min()), float(ys.max()); pad = 0.05 * (yhi - ylo)
+    umax = max(1.0, float(np.abs(us).max())) * 1.08
+    for i, c in enumerate(names):
+        tr = traces[c]
+        col = CONTROLLER_COLOR[c]
+        ay, au = axes[i, 0], axes[i, 1]
+        ay.plot(tr["t"], tr["y"], color=col, lw=1.0)
+        au.plot(tr["t"], tr["u"], color=col, lw=0.9, drawstyle="steps-post")
+        ay.set_ylim(ylo - pad, yhi + pad)
+        au.set_ylim(-umax, umax)
+        for ax in (ay, au):
+            ax.axvline(onset_s, color=AXIS, lw=1.0, ls=(0, (3, 2)))
+            ax.grid(axis="y", color=GRID, lw=0.6)
+        ay.set_ylabel("EEG (mV)")
+        au.set_ylabel("u (Hz)")
+        ay.set_title(f"{CONTROLLER_LABEL[c]}   {tr.get('note', '')}", loc="left", fontsize=9)
+    axes[0, 1].set_title("Stimulation", loc="left", fontsize=9)
+    axes[-1, 0].set_xlabel("Time (s); controller on at the dashed line")
+    axes[-1, 1].set_xlabel("Time (s)")
+    fig.suptitle(title, x=0.01, ha="left", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    out_path = Path(out_path)
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+    return out_path
+
+
+def plot_f7(summary: Mapping[str, Any], title: str, out_path: Union[str, Path]) -> Path:
+    """Figure F7: success rate, time to suppression and stimulation energy per controller.
+
+    summary[controller] = {success {rate, lo, hi, k, n}, tts {median, q25, q75, n_censored,
+    values}, energy {mean, lo, hi, values}} for the main cell's paired trials.
+    """
+    _style()
+    names = [c for c in CONTROLLER_ORDER if c in summary]
+    ys = np.arange(len(names))[::-1]
+    fig, axes = plt.subplots(1, 3, figsize=(11.0, 0.55 * len(names) + 2.0), sharey=True)
+    rng = np.random.default_rng(0)
+    for y, c in zip(ys, names):
+        s = summary[c]
+        col = CONTROLLER_COLOR[c]
+        sc = s["success"]
+        axes[0].hlines(y, sc["lo"], sc["hi"], color=col, lw=1.6)
+        axes[0].plot(sc["rate"], y, "o", color=col, ms=7, markeredgecolor=SURFACE, markeredgewidth=1.5, zorder=3)
+        axes[0].annotate(f"{sc['k']}/{sc['n']}", (sc["hi"], y), xytext=(6, 0), textcoords="offset points",
+                         va="center", fontsize=8, color=INK_2)
+        tt = s["tts"]
+        v = np.asarray(tt["values"]); cen = np.asarray(tt["censored"], dtype=bool)
+        jit = (rng.random(v.size) - 0.5) * 0.36
+        axes[1].plot(v[~cen], y + jit[~cen], "o", color=col, ms=3.5, alpha=0.45, mec="none")
+        axes[1].plot(v[cen], y + jit[cen], "o", ms=3.5, mfc="none", mec=col, alpha=0.7)
+        axes[1].hlines(y, tt["q25"], tt["q75"], color=col, lw=2.2, zorder=3)
+        axes[1].plot(tt["median"], y, "D", color=col, ms=6.5, markeredgecolor=SURFACE, markeredgewidth=1.2, zorder=4)
+        en = s["energy"]
+        ev = np.asarray(en["values"])
+        jit = (rng.random(ev.size) - 0.5) * 0.36
+        axes[2].plot(ev, y + jit, "o", color=col, ms=3.5, alpha=0.45, mec="none")
+        axes[2].hlines(y, en["lo"], en["hi"], color=col, lw=2.2, zorder=3)
+        axes[2].plot(en["mean"], y, "D", color=col, ms=6.5, markeredgecolor=SURFACE, markeredgewidth=1.2, zorder=4)
+    axes[0].set_yticks(ys)
+    axes[0].set_yticklabels([CONTROLLER_LABEL[c] for c in names])
+    axes[0].set_xlim(-0.03, 1.18)
+    axes[0].set_xlabel("Success rate (Wilson 95% CI)")
+    axes[0].set_title("Success", loc="left")
+    axes[1].set_xlabel("Time to suppression (s); hollow = censored at 7 s")
+    axes[1].set_title("Time to suppression: median (◆), IQR", loc="left")
+    axes[2].set_xlabel("Stimulation energy (Hz² s)")
+    axes[2].set_title("Energy: mean (◆), 95% bootstrap CI", loc="left")
+    for ax in axes:
+        ax.grid(axis="x", color=GRID, lw=0.6)
+        ax.tick_params(axis="y", length=0)
+    fig.suptitle(title, x=0.01, ha="left", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    out_path = Path(out_path)
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+    return out_path
+
+
+def plot_f8(curve: Any, points: Mapping[str, Any], bins: Mapping[str, Any], params: Any,
+            title: str, out_path: Union[str, Path]) -> Path:
+    """Figure F8: mismatch degradation curve with the PINN and UKF controllers placed on it.
+
+    curve: rows {param, delta, success_rate, success_lo, success_hi, energy_median,
+    energy_q25, energy_q75} (delta = 0 belongs to every parameter's curve).
+    points[method] = {err_<p> (n,) signed relative errors, energy (n,)}.
+    bins[method][p] = rows {center, rate, lo, hi, n} at the curve's offsets.
+    """
+    _style()
+    fig, axes = plt.subplots(2, len(params), figsize=(5.2 * len(params), 7.0), sharex="col")
+    axes = np.atleast_2d(axes)
+    for j, p in enumerate(params):
+        cv = sorted([r for r in curve if r["param"] in (p, "none")], key=lambda r: r["delta"])
+        x = np.array([100 * r["delta"] for r in cv])
+        a_s, a_e = axes[0, j], axes[1, j]
+        a_s.vlines(x, [r["success_lo"] for r in cv], [r["success_hi"] for r in cv], color=INK, lw=1.2)
+        a_s.plot(x, [r["success_rate"] for r in cv], color=INK, lw=2, marker="o", ms=6,
+                 markeredgecolor=SURFACE, markeredgewidth=1.5, label=f"True model, {p} offset", zorder=3)
+        a_e.fill_between(x, [r["energy_q25"] for r in cv], [r["energy_q75"] for r in cv], color=AXIS, alpha=0.45,
+                         lw=0, label="True model, IQR")
+        a_e.plot(x, [r["energy_median"] for r in cv], color=INK, lw=2, marker="o", ms=6,
+                 markeredgecolor=SURFACE, markeredgewidth=1.5, label=f"True model, {p} offset (median)", zorder=3)
+        for k, m in enumerate(("pinn", "ukf")):
+            b = [r for r in bins[m][p] if r["n"] > 0]
+            dx = (-1.2 if k == 0 else 1.2)
+            bx = np.array([100 * r["center"] for r in b]) + dx
+            a_s.vlines(bx, [r["lo"] for r in b], [r["hi"] for r in b], color=METHOD_COLOR[m], lw=1.2)
+            a_s.plot(bx, [r["rate"] for r in b], "s", color=METHOD_COLOR[m], ms=6, markeredgecolor=SURFACE,
+                     markeredgewidth=1.2, label=f"{METHOD_LABEL[m]}-based (binned)", zorder=4)
+            pt = points[m]
+            e = np.asarray(pt[f"err_{p}"]) * 100; en = np.asarray(pt["energy"])
+            ok = np.isfinite(en) & (en > 0)
+            a_e.plot(e[ok], en[ok], "o", color=METHOD_COLOR[m], ms=3.5, alpha=0.35, mec="none",
+                     label=f"{METHOD_LABEL[m]}-based (trials)")
+        a_s.set_ylim(-0.03, 1.05)
+        a_s.set_ylabel("Success rate (Wilson 95% CI)")
+        a_s.set_title(f"Error in {p}: success", loc="left")
+        a_e.set_yscale("log")
+        a_e.set_ylabel("Stimulation energy (Hz² s)")
+        a_e.set_xlabel(f"Signed relative error in {p} (%)")
+        a_e.set_title(f"Error in {p}: energy", loc="left")
+        for ax in (a_s, a_e):
+            ax.axvline(0, color=AXIS, lw=0.8)
+            ax.grid(color=GRID, lw=0.6)
+            ax.set_xlim(-100, 100)
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    handles = [
+        Line2D([], [], color=INK, lw=2, marker="o", ms=6, mec=SURFACE, mew=1.5,
+               label="True model with one parameter offset (success; energy median)"),
+        Patch(facecolor=AXIS, alpha=0.45, label="True model: energy IQR"),
+        Line2D([], [], ls="none", marker="s", ms=6, color=METHOD_COLOR["pinn"], mec=SURFACE,
+               label=f"{METHOD_LABEL['pinn']}-based controllers: success, binned"),
+        Line2D([], [], ls="none", marker="s", ms=6, color=METHOD_COLOR["ukf"], mec=SURFACE,
+               label=f"{METHOD_LABEL['ukf']}-based controllers: success, binned"),
+        Line2D([], [], ls="none", marker="o", ms=4, color=METHOD_COLOR["pinn"], alpha=0.5, mec="none",
+               label=f"{METHOD_LABEL['pinn']}-based: energy per trial"),
+        Line2D([], [], ls="none", marker="o", ms=4, color=METHOD_COLOR["ukf"], alpha=0.5, mec="none",
+               label=f"{METHOD_LABEL['ukf']}-based: energy per trial"),
+    ]
+    fig.legend(handles=handles, loc="upper left", ncol=3, bbox_to_anchor=(0.01, 0.955), fontsize=8)
+    fig.suptitle(title, x=0.01, ha="left", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    out_path = Path(out_path)
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+    return out_path
