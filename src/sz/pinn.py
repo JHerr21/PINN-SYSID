@@ -24,6 +24,8 @@ estimates stay inside their bounds.
 
 Losses.
     data        mean over observations of (y1 - y2 - y_obs)^2 / var(y_obs)
+                (with center_data, each window's mean is removed from both
+                first: for data without a DC level, such as scalp EEG, T7)
     physics     integral form of the ODE over each 1/256 s interval:
                     r_m = x(t_{m+1}) - x(t_m) - int f(x, theta, p) dt
                 The input enters only dy4/dt, linearly, as A * a * p(t), and

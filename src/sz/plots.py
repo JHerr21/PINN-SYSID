@@ -817,3 +817,75 @@ def plot_f8(curve: Any, points: Mapping[str, Any], bins: Mapping[str, Any], para
     fig.savefig(out_path, dpi=200)
     plt.close(fig)
     return out_path
+
+
+# ---------------------------------------------------------------------------
+# T7: CHB-MIT figure F9 (data from experiments/15_chbmit.py, chbmit.json)
+# ---------------------------------------------------------------------------
+
+STATE_STYLE = {"ictal": dict(color=INK, ls="-", marker="D"), "interictal": dict(color=MUTED, ls=(0, (4, 2)), marker="o")}
+
+
+def plot_f9(result: Mapping[str, Any], band: Any, out_path: Union[str, Path], fit_window_s: float = 4.0) -> Path:
+    """Figure F9: CHB-MIT spectra, an example PINN fit, and the fitted A and B per segment.
+
+    One row per subject: (a) Welch spectra of every segment on the chosen channel,
+    seizure band shaded; (b) the first ictal segment (scaled, mean removed) and the
+    PINN's output over the first fit_window_s; (c) fitted (A, B) of every segment.
+    """
+    _style()
+    segs = result["segments"]
+    subjects = list(dict.fromkeys(s["subject"] for s in segs))
+    fig, axes = plt.subplots(len(subjects), 3, figsize=(12.0, 3.3 * len(subjects) + 0.9),
+                             gridspec_kw={"width_ratios": [1.0, 1.35, 0.85]})
+    axes = np.atleast_2d(axes)
+    for i, subj in enumerate(subjects):
+        ss = [s for s in segs if s["subject"] == subj]
+        ap, af, ab = axes[i]
+        seen = set()
+        for s in ss:
+            st = STATE_STYLE[s["state"]]
+            f = np.asarray(s["psd_f"]); P = np.asarray(s["psd"])
+            m = (f >= 0.5) & (f <= 40)
+            ap.plot(f[m], P[m], color=st["color"], ls=st["ls"], lw=1.3,
+                    label=s["state"].capitalize() if s["state"] not in seen else None)
+            seen.add(s["state"])
+        ap.axvspan(band[0], band[1], color=GRID, alpha=0.6, lw=0)
+        ap.set_yscale("log")
+        ap.set_xlabel("Frequency (Hz)")
+        ap.set_ylabel("PSD (µV²/Hz)")
+        ap.set_title(f"{subj}, {ss[0]['channel']}: spectra (2–7 Hz shaded)", loc="left", fontsize=9)
+        ap.legend(loc="upper right", fontsize=8)
+        ap.grid(color=GRID, lw=0.6)
+
+        ex = next(s for s in ss if s["state"] == "ictal")
+        y, yf = np.asarray(ex["y"]), np.asarray(ex["y_fit"])
+        n = int(fit_window_s * 256)
+        t = np.arange(n) / 256
+        af.plot(t, y[:n], color=AXIS, lw=3.0, label="EEG (scaled, mean removed)")
+        af.plot(t, yf[:n], color=SERIES_1, lw=1.3, label="PINN output y1 - y2")
+        af.set_xlabel(f"Time from segment start (s), {ex['file']} @ {ex['start_s']:.0f} s")
+        af.set_ylabel("mV (model units)")
+        af.set_title(f"Ictal fit: R² = {ex['r2']:.2f}", loc="left", fontsize=9)
+        af.legend(loc="upper right", fontsize=8)
+        af.grid(axis="y", color=GRID, lw=0.6)
+
+        seen = set()
+        for s in ss:
+            st = STATE_STYLE[s["state"]]
+            ab.plot(s["A_hat"], s["B_hat"], st["marker"], color=st["color"], ms=8, mec=SURFACE, mew=1.5,
+                    label=s["state"].capitalize() if s["state"] not in seen else None, zorder=3)
+            seen.add(s["state"])
+        ab.plot(3.25, 22.0, "+", color=INK_2, ms=10, mew=1.5, label="Start (healthy defaults)")
+        ab.set_xlabel("Fitted A (mV)")
+        ab.set_ylabel("Fitted B (mV)")
+        ab.set_title("Fitted parameters per segment", loc="left", fontsize=9)
+        ab.legend(loc="best", fontsize=7.5)
+        ab.grid(color=GRID, lw=0.6)
+    fig.suptitle("F9. CHB-MIT feasibility check: spectra, PINN fit, and fitted parameters (interictal vs ictal)",
+                 x=0.01, ha="left", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    out_path = Path(out_path)
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+    return out_path

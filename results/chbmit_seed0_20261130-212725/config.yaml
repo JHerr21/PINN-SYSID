@@ -1,0 +1,30 @@
+name: chbmit
+seed: 0
+data_dir: data/chb-mit
+subjects:
+  chb01:
+    ictal_files:
+    - chb01_03.edf
+    - chb01_04.edf
+    interictal_file: chb01_01.edf
+  chb03:
+    ictal_files:
+    - chb03_01.edf
+    - chb03_02.edf
+    interictal_file: chb03_10.edf
+segment_s: 10.0
+interictal_starts_s:
+- 600.0
+- 1800.0
+filter_hz:
+- 1.0
+- 40.0
+band_hz:
+- 2.0
+- 7.0
+pinn: configs/pinn.yaml
+center_data: true
+p_bar: 90.0
+sigma: 1.326
+reference_s: 20.0
+n_workers: 2

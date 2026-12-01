@@ -1,0 +1,38 @@
+# T7.1-T7.2: CHB-MIT feasibility check (G6, H3, optional): can the PINN fit
+# 256 Hz scalp EEG, and which way do the fitted parameters shift from
+# interictal to ictal segments? Run with experiments/15_chbmit.py.
+name: chbmit
+seed: 0                   # seeds the PINN networks
+
+data_dir: data/chb-mit    # CHB-MIT files (PhysioNet chbmit 1.0.0), flat: <subject>-summary.txt, <subject>_NN.edf
+
+# Per subject: recordings with a seizure (ictal segments) and a seizure-free
+# recording (interictal segments). The summary file must confirm both.
+subjects:
+  chb01:
+    ictal_files: [chb01_03.edf, chb01_04.edf]
+    interictal_file: chb01_01.edf
+  chb03:
+    ictal_files: [chb03_01.edf, chb03_02.edf]
+    interictal_file: chb03_10.edf
+
+segment_s: 10.0           # every segment; one 10 s record per fit, like the nominal H1 cell
+interictal_starts_s: [600.0, 1800.0]   # segment starts in the seizure-free recording
+# ictal segments: one per seizure, centred in the annotated seizure
+
+filter_hz: [1.0, 40.0]    # band-pass of the whole recording before cutting (drift and line noise out)
+band_hz: [2.0, 7.0]       # seizure band (T1.4): picks the channel with the largest ictal/interictal power ratio
+
+# Identification: the PINN (configs/pinn.yaml, frozen) in the mean-input mode
+# (no input is known for real EEG), each window's mean removed in the data loss
+# (scalp EEG has no DC level), starting from the model's healthy defaults.
+pinn: configs/pinn.yaml
+center_data: true
+# Amplitude: one factor per subject maps EEG (uV) to model output (mV), set so the
+# subject's interictal SD equals the healthy model's output SD at the defaults
+# (p_bar plus input noise); ictal segments use the same factor.
+p_bar: 90.0
+sigma: 1.326
+reference_s: 20.0         # length of the healthy reference simulation (after a 2 s transient)
+
+n_workers: 2
